@@ -5,7 +5,7 @@ const { graphqlHTTP } = require("express-graphql");
 const morgan = require("morgan");
 
 const schema = require("./schema/typeDefs");
-const rootValue = require("./schema/resolvers");
+const rootValue = require("./schema/resolvers/index");
 
 const app = express();
 
