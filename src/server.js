@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const { graphqlHTTP } = require("express-graphql");
@@ -8,12 +9,19 @@ const rootValue = require("./schema/resolvers");
 
 const app = express();
 
-app.use(morgan("dev")); 
+app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+app.use(express.json());
 
-mongoose
-  .connect("mongodb://localhost:27017/graphql_demo")
-  .then(() => console.log("MongoDB connected"))
-  .catch((err) => console.log(err));
+// Database Connection
+(async () => {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log("✅ MongoDB connected");
+  } catch (err) {
+    console.error("❌ MongoDB connection error:", err.message);
+    process.exit(1);
+  }
+})();
 
 app.use(
   "/graphql",
@@ -21,7 +29,16 @@ app.use(
     schema,
     rootValue,
     graphiql: true,
+    customFormatErrorFn: (err) => ({
+      message: err.message,
+      locations: err.locations,
+      path: err.path,
+    }),
   })
 );
 
-app.listen(4000, () => console.log("Server running at http://localhost:4000/graphql"));
+// Start Server
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () =>
+  console.log(`🚀 Server running at http://localhost:${PORT}/graphql`)
+);
